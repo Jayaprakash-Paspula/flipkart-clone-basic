@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${category.name} + ' - Flipkart Clone'"></title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link th:href="@{/css/style.css}" rel="stylesheet">
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-light bg-light sticky-top border-bottom">
+        <div class="container-fluid">
+            <a class="navbar-brand fw-bold text-primary" href="/">
+                <i class="fas fa-shopping-bag"></i> Flipkart Clone
+            </a>
+            <div class="collapse navbar-collapse ms-auto">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/cart"><i class="fas fa-shopping-cart"></i> Cart</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container my-5">
+        <h2 class="mb-4" th:text="${category.name}"></h2>
+
+        <div class="row">
+            <div class="col-md-2 mb-4">
+                <div class="card">
+                    <div class="card-header bg-primary text-white">
+                        <h6 class="mb-0">Categories</h6>
+                    </div>
+                    <div class="list-group list-group-flush">
+                        <a th:each="cat : ${categories}"
+                           th:href="@{/category/{id}(id=${cat.id})}"
+                           class="list-group-item list-group-item-action"
+                           th:classappend="${cat.id == category.id} ? 'active'">
+                            <span th:text="${cat.name}"></span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-10">
+                <div class="row">
+                    <div th:each="product : ${products.content}" class="col-md-3 mb-4">
+                        <div class="card h-100 product-card"
+                             th:onclick="'window.location.href=\'/product/' + ${product.id} + '\''">
+                            <img th:src="${product.imageUrl}" class="card-img-top product-image" alt="Product">
+                            <div class="card-body">
+                                <h6 class="card-title" th:text="${#strings.abbreviate(product.name, 20)}"></h6>
+                                <div class="price-section">
+                                    <span class="h5 text-primary">$<span th:text="${product.finalPrice}"></span></span>
+                                </div>
+                                <div class="mt-2">
+                                    <i class="fas fa-star text-warning"></i>
+                                    <small th:text="${product.rating}"></small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <nav th:if="${products.totalPages > 1}" aria-label="Page navigation">
+                    <ul class="pagination justify-content-center">
+                        <li class="page-item" th:classappend="${!products.hasPrevious()} ? 'disabled'">
+                            <a class="page-link" th:href="@{/category/{id}(id=${category.id}, page=${products.number - 1})}">Previous</a>
+                        </li>
+                        <li class="page-item active">
+                            <span class="page-link" th:text="${products.number + 1}"></span>
+                        </li>
+                        <li class="page-item" th:classappend="${!products.hasNext()} ? 'disabled'">
+                            <a class="page-link" th:href="@{/category/{id}(id=${category.id}, page=${products.number + 1})}">Next</a>
+                        </li>
+                    </ul>
+                </nav>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
+

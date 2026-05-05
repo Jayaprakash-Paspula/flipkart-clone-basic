@@ -1,0 +1,55 @@
+version: '3.8'
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: flipkart-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: flipkartdb
+      MYSQL_USER: flipkart
+      MYSQL_PASSWORD: flipkart
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+    networks:
+      - flipkart-network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      timeout: 5s
+      retries: 5
+      interval: 10s
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: flipkart-app
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/flipkartdb
+      SPRING_DATASOURCE_USERNAME: flipkart
+      SPRING_DATASOURCE_PASSWORD: flipkart
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+      SPRING_PROFILES_ACTIVE: prod
+    ports:
+      - "8080:8080"
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - flipkart-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080"]
+      timeout: 5s
+      retries: 5
+      interval: 10s
+
+volumes:
+  mysql-data:
+
+networks:
+  flipkart-network:
+    driver: bridge
+
